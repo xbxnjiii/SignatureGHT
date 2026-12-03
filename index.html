@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer ma signature e-mail – GHT Vosges</title>
+  <meta name="description" content="Générez votre signature e-mail aux couleurs de votre établissement du GHT Vosges, prête à insérer dans Outlook.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/signature.css">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="entete__barre">
+      <a class="marque" href="./" aria-label="Accueil – Créer ma signature e-mail">
+        <img src="assets/logos/ght-vosges.png" alt="GHT Vosges" class="marque__ght" width="262" height="180">
+        <span class="marque__points" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <img src="assets/logos/ched.png" alt="Centre Hospitalier Émile Durkheim, Épinal – Golbey" class="marque__ched" width="549" height="180">
+      </a>
+      <nav class="navigation navigation--simple" aria-label="Étapes">
+        <a href="#etape-maquette">1. Maquette</a>
+        <a href="#etape-infos">2. Informations</a>
+        <a href="#etape-outlook">3. Outlook</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section class="hero hero--signature">
+      <h1 class="hero__titre">Créez votre <mark>signature e&#8209;mail</mark> en 2 minutes</h1>
+      <p class="hero__intro">Choisissez votre maquette, saisissez vos coordonnées : l'image de votre signature est prête à insérer dans Outlook. Logos, couleurs et mise en page restent ceux de la charte commune.</p>
+    </section>
+
+    <div class="separateur" aria-hidden="true"></div>
+
+    <!-- Étape 1 -->
+    <section class="bloc etape-sig" id="etape-maquette" aria-labelledby="titre-maquette">
+      <p class="surtitre">Étape 1</p>
+      <h2 id="titre-maquette">Choisissez la maquette qui correspond à votre situation</h2>
+      <div id="maquettes" class="maquettes"></div>
+    </section>
+
+    <!-- Étape 2 -->
+    <section class="bloc etape-sig" id="etape-infos" aria-labelledby="titre-infos">
+      <p class="surtitre">Étape 2</p>
+      <h2 id="titre-infos">Complétez vos informations</h2>
+
+      <div class="atelier">
+        <form class="formulaire" id="formulaire" autocomplete="on" novalidate>
+          <p class="formulaire__modele">Maquette : <strong id="nom-modele">–</strong> <a href="#etape-maquette" class="formulaire__changer">changer</a></p>
+
+          <div class="champs-duo">
+            <div class="champ">
+              <label for="prenom">Prénom</label>
+              <input id="prenom" name="prenom" type="text" autocomplete="given-name" placeholder="Prénom" required>
+            </div>
+            <div class="champ">
+              <label for="nom">Nom</label>
+              <input id="nom" name="nom" type="text" autocomplete="family-name" placeholder="NOM" required>
+              <span class="champ__aide">Écrit automatiquement en majuscules.</span>
+            </div>
+          </div>
+
+          <div class="champ">
+            <label for="fonction">Fonction / poste</label>
+            <textarea id="fonction" name="fonction" rows="2" placeholder="Ex. : Cadre de santé – Réanimation" required></textarea>
+            <span class="champ__aide">2 lignes au maximum. Pour forcer un retour à la ligne, appuyez sur Entrée.</span>
+          </div>
+
+          <div class="champs-duo">
+            <div class="champ">
+              <label for="telephone">Téléphone fixe</label>
+              <input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03 29 xx xx xx">
+            </div>
+            <div class="champ">
+              <label for="telephone2" id="libelle-telephone2">Portable ou DECT</label>
+              <input id="telephone2" name="telephone2" type="tel" inputmode="tel" placeholder="06 xx xx xx xx" aria-describedby="aide-telephone2">
+              <span class="champ__aide" id="aide-telephone2">Facultatif : laissé vide, son pictogramme disparaît.</span>
+            </div>
+          </div>
+
+          <div class="champ">
+            <label for="mail">Adresse e-mail</label>
+            <input id="mail" name="mail" type="email" inputmode="email" autocomplete="email" placeholder="prenom.nom@ght-vosges.fr" required>
+            <span class="champ__aide" id="aide-mail">Proposée à partir de vos prénom et nom : vérifiez-la.</span>
+          </div>
+
+          <button type="button" class="lien-effacer" id="effacer">Effacer le formulaire</button>
+        </form>
+
+        <div class="apercu">
+          <p class="apercu__titre">Aperçu de votre signature</p>
+          <div class="apercu__cadre">
+            <canvas id="signature" width="2000" height="750" role="img" aria-label="Aperçu de la signature"></canvas>
+          </div>
+          <ul class="verifications" id="verifications" aria-live="polite"></ul>
+          <div class="actions">
+            <button type="button" class="bouton" id="telecharger">
+              <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Télécharger ma signature (JPG)
+            </button>
+          </div>
+          <p class="alerte alerte--erreur" id="erreur" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Étape 3 -->
+    <section class="bloc etape-sig" id="etape-outlook" aria-labelledby="titre-outlook">
+      <p class="surtitre">Étape 3</p>
+      <h2 id="titre-outlook">Insérez la signature dans Outlook</h2>
+      <div class="outlook">
+        <ol class="parcours">
+          <li class="parcours__etape"><span class="parcours__icone">1</span><span class="parcours__texte"><strong class="parcours__titre">Ouvrez les signatures</strong>Dans Outlook, cliquez sur <strong>Fichier</strong>, puis <strong>Paramètres</strong>, <strong>Comptes</strong> et <strong>Signatures</strong>.</span></li>
+          <li class="parcours__etape"><span class="parcours__icone">2</span><span class="parcours__texte"><strong class="parcours__titre">Ajoutez une signature</strong>Cliquez sur <strong>Ajouter une signature</strong> et donnez-lui un nom.</span></li>
+          <li class="parcours__etape"><span class="parcours__icone">3</span><span class="parcours__texte"><strong class="parcours__titre">Glissez l'image</strong>Faites glisser le fichier JPG téléchargé (dossier <strong>Téléchargements</strong>) dans la zone de la signature.</span></li>
+          <li class="parcours__etape"><span class="parcours__icone">4</span><span class="parcours__texte"><strong class="parcours__titre">Ajustez la taille</strong>Clic droit sur l'image, <strong>Taille</strong>, puis <strong>Petit (25 %)</strong> (recommandé).</span></li>
+          <li class="parcours__etape"><span class="parcours__icone">5</span><span class="parcours__texte"><strong class="parcours__titre">Enregistrez</strong>Votre signature est prête pour vos nouveaux messages et vos réponses.</span></li>
+        </ol>
+        <div class="outlook__aparte">
+          <p class="outlook__astuce"><strong>Pourquoi 25 % ?</strong> L'image est fabriquée en haute définition : réduite à 25 %, elle a la bonne taille dans vos messages et reste nette sur tous les écrans.</p>
+          <p id="lien-procedure" hidden></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="aide" id="aide" aria-labelledby="aide-titre"></aside>
+  <footer class="pied" id="pied"></footer>
+
+  <!-- Les maquettes et réglages : c'est le fichier à modifier -->
+  <script src="modeles.js"></script>
+  <!-- Le fonctionnement de l'outil : inutile d'y toucher -->
+  <script src="assets/js/signature.js"></script>
+</body>
+</html>

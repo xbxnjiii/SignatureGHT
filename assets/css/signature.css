@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Générateur de signatures – compléments à la charte (site.css)
+   ========================================================================== */
+
+/* Police métriquement identique à Calibri, utilisée si Calibri est absente du poste */
+@font-face { font-family: "Carlito"; font-weight: 400; font-display: block; src: url("../fonts/carlito-400.ttf") format("truetype"); }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Navigation par étapes : toujours visible (pas de menu repliable) */
+.navigation--simple { display: flex !important; flex-direction: row !important; width: auto !important; order: 2; padding: 0 !important; }
+@media (max-width: 760px) { .navigation--simple { display: none !important; } }
+
+.hero--signature { padding-bottom: clamp(2rem, 4vw, 3rem); }
+.hero--signature .hero__titre { max-width: 20ch; }
+
+.etape-sig { scroll-margin-top: 1rem; }
+.etape-sig > h2 { max-width: 30ch; }
+
+/* ---------- Étape 1 : maquettes ---------- */
+.groupe-maquettes + .groupe-maquettes { margin-top: 2.25rem; }
+.groupe-maquettes__titre { font-size: 1.15rem; font-weight: 700; margin: 0 0 .15rem; }
+.groupe-maquettes__texte { color: var(--encre-2); margin: 0 0 1rem; }
+.maquettes__liste {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16.5rem, 100%), 1fr)); gap: 1.1rem;
+}
+.maquette {
+  position: relative; display: flex; flex-direction: column; gap: .7rem; width: 100%; height: 100%;
+  font: inherit; text-align: left; color: var(--encre); cursor: pointer;
+  background: var(--fond); border: 2px solid var(--filet); border-radius: 1.1rem; padding: .7rem .7rem .9rem;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.maquette:hover { border-color: var(--rose); box-shadow: var(--ombre); }
+.maquette__visuel {
+  display: block; aspect-ratio: 8 / 3; border-radius: .6rem; overflow: hidden;
+  background: #fff; border: 1px solid var(--filet);
+}
+.maquette__visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.maquette__texte { display: grid; gap: .1rem; padding: 0 .3rem; }
+.maquette__titre { font-weight: 700; font-size: 1.05rem; }
+.maquette__detail { font-size: .9rem; color: var(--encre-2); line-height: 1.35; }
+.maquette__coche {
+  position: absolute; top: -.6rem; right: -.6rem; display: none; place-items: center;
+  width: 2rem; height: 2rem; border-radius: 50%; background: var(--rose-fonce); color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(196, 24, 106, .9);
+}
+.maquette__coche .icone { width: 1rem; height: 1rem; stroke-width: 3; }
+.maquette[aria-pressed="true"] { border-color: var(--rose-fonce); background: var(--teinte-rose); }
+.maquette[aria-pressed="true"] .maquette__coche { display: grid; }
+
+/* ---------- Étape 2 : formulaire et aperçu ---------- */
+.atelier {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 3rem; align-items: start;
+}
+.formulaire { display: grid; gap: 1.15rem; }
+.formulaire__modele {
+  margin: 0; padding: .6rem 1rem; border-radius: .8rem; background: var(--teinte-rose);
+  display: flex; flex-wrap: wrap; gap: .3rem .5rem; align-items: baseline;
+}
+.formulaire__changer { font-size: .92rem; font-weight: 600; }
+.champs-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; }
+.champ { display: grid; gap: .3rem; align-content: start; }
+.champ label { font-weight: 600; font-size: .98rem; }
+.champ input, .champ textarea {
+  width: 100%; margin: 0; font: inherit; font-size: 1.05rem; color: var(--encre);
+  background: var(--fond); border: 2px solid var(--filet); border-radius: .8rem; padding: .65rem .85rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.champ textarea { resize: vertical; min-height: 4.6rem; line-height: 1.45; }
+.champ input:hover, .champ textarea:hover { border-color: #F3C3D9; }
+.champ input:focus, .champ textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 4px rgba(229, 40, 127, .16); }
+.champ input::placeholder, .champ textarea::placeholder { color: var(--encre-2); opacity: .7; }
+.champ__aide { font-size: .86rem; color: var(--encre-2); line-height: 1.4; }
+.lien-effacer {
+  justify-self: start; font: inherit; font-size: .92rem; font-weight: 600; color: var(--encre-2);
+  background: none; border: 0; padding: .2rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em;
+}
+.lien-effacer:hover { color: var(--rose-fonce); }
+
+.apercu { position: sticky; top: 1rem; }
+.apercu__titre { font-weight: 600; margin: 0 0 .6rem; color: var(--encre-2); }
+.apercu__cadre {
+  padding: clamp(.6rem, 2vw, 1.25rem); border-radius: 1.25rem;
+  background-color: var(--teinte-rose);
+  background-image: radial-gradient(circle, rgba(229, 40, 127, .22) 1.6px, transparent 2.2px);
+  background-size: 14px 14px;
+}
+.apercu canvas {
+  display: block; width: 100%; height: auto; background: #fff;
+  border-radius: .4rem; box-shadow: 0 18px 40px -26px rgba(43, 22, 48, .55);
+}
+.verifications { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.verifications:empty { display: none; }
+.verifications li { display: flex; gap: .55rem; align-items: flex-start; font-size: .95rem; }
+.verifications .icone { margin-top: .2rem; color: var(--orange); }
+.verifications li.ok .icone { color: #2E8540; }
+.apercu .actions { margin-top: 1.1rem; }
+.bouton[disabled] { opacity: .45; cursor: not-allowed; }
+.bouton[disabled]:hover { background: var(--rose-fonce); border-color: var(--rose-fonce); }
+.alerte--erreur { margin-top: 1rem; }
+.alerte[hidden] { display: none; }
+
+/* ---------- Étape 3 : Outlook ---------- */
+.outlook { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; align-items: start; }
+.outlook .parcours__icone { font-weight: 700; }
+.outlook .parcours__etape:first-child .parcours__icone { background: var(--teinte-orange); color: var(--orange); }
+.outlook__aparte { display: grid; gap: 1rem; }
+.outlook__astuce { margin: 0; background: var(--teinte-orange); border-radius: 1rem; padding: 1rem 1.2rem; }
+
+/* ---------- Écrans plus étroits ---------- */
+@media (max-width: 960px) {
+  .atelier, .outlook { grid-template-columns: minmax(0, 1fr); }
+  .apercu { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+  .champs-duo { grid-template-columns: minmax(0, 1fr); }
+  .maquette__coche { top: .4rem; right: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maquette, .champ input, .champ textarea { transition: none; }
+}
+@media print {
+  .formulaire, .apercu .actions, .etape-sig:first-of-type { display: none !important; }
+}
