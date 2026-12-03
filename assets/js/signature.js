@@ -5,10 +5,11 @@
 
    Parcours, un écran à la fois :
      #/                       accueil
-     #/situation              1. votre situation
-     #/modeles/<groupe>       2. votre modèle
-     #/informations/<modèle>  3. vos informations
-     #/telecharger/<modèle>   4. téléchargement
+     #/vous                   1. prénom et nom
+     #/situation              2. où travaillez-vous ?
+     #/modeles/<groupe>       3. le modèle
+     #/coordonnees/<modèle>   4. fonction, téléphones, e-mail
+     #/telecharger/<modèle>   5. la signature, à télécharger
    ========================================================================== */
 (function () {
   "use strict";
@@ -66,10 +67,6 @@
     return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
 
-  function mouvementReduit() {
-    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }
-
   /* ---------- Mémoire du navigateur (facultative) ---------- */
   function lire() {
     try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; }
@@ -91,6 +88,7 @@
   var mailModifie = !!memoire.mailModifie;
   var modele = null;
   var images = {};
+  var apresNom = "";  // écran demandé avant d'avoir donné son nom
 
   function trouverModele(id) {
     return S.modeles.filter(function (m) { return m.id === id; })[0];
@@ -100,46 +98,6 @@
   }
   function modelesDuGroupe(g) {
     return S.modeles.filter(function (m) { return GROUPES.length === 1 || m.groupe === g.id; });
-  }
-
-  /* ---------- Écran 1 : situations ---------- */
-  function afficherSituations() {
-    var couleurs = ["", "pastille--orange", "pastille--rouge", "pastille--abricot"];
-    document.getElementById("situations").innerHTML = GROUPES.map(function (g, i) {
-      var n = modelesDuGroupe(g).length;
-      return '<a class="situation" href="#/modeles/' + encodeURIComponent(g.id) + '" data-groupe="' + esc(g.id) + '">' +
-        '<span class="pastille situation__icone ' + couleurs[i % couleurs.length] + '">' + icone(g.icone || "batiment") + "</span>" +
-        '<span class="situation__texte"><span class="situation__titre">' + esc(g.titre) + "</span>" +
-        (g.texte ? '<span class="situation__detail">' + esc(g.texte) + "</span>" : "") +
-        '<span class="situation__nombre">' + n + " modèle" + (n > 1 ? "s" : "") + "</span></span>" +
-        '<span class="situation__fleche">' + icone("suite") + "</span></a>";
-    }).join("");
-  }
-
-  /* ---------- Écran 2 : modèles d'une situation ---------- */
-  function afficherModeles(g) {
-    document.getElementById("chapo-modele").innerHTML = "Situation : <strong>" + esc(g.titre) + "</strong>. Choisissez le modèle de votre établissement ou de votre direction.";
-    document.getElementById("maquettes").innerHTML = modelesDuGroupe(g).map(function (m) {
-      var choisi = modele && modele.id === m.id;
-      return '<li><a class="maquette' + (choisi ? " maquette--choisie" : "") + '" href="#/informations/' + encodeURIComponent(m.id) + '">' +
-        '<span class="maquette__visuel"><img src="' + esc(m.fond) + '" alt="" width="2000" height="750"></span>' +
-        '<span class="maquette__texte"><span class="maquette__titre">' + esc(m.titre) + "</span>" +
-        (m.detail ? '<span class="maquette__detail">' + esc(m.detail) + "</span>" : "") + "</span>" +
-        (choisi ? '<span class="maquette__coche" title="Votre dernier choix">' + icone("coche") + "</span>" : "") +
-        "</a></li>";
-    }).join("");
-  }
-
-  function choisirModele(m) {
-    modele = m;
-    document.getElementById("nom-modele").textContent = m.titre + (m.detail ? " – " + m.detail : "");
-    document.getElementById("libelle-telephone2").textContent = m.libelleTelephone2 || "2e téléphone";
-    var lienGroupe = "#/modeles/" + encodeURIComponent(m.groupe || GROUPES[0].id);
-    document.getElementById("changer-modele").href = lienGroupe;
-    document.getElementById("retour-modele").href = lienGroupe;
-    document.getElementById("modifier").href = "#/informations/" + encodeURIComponent(m.id);
-    memoire.modele = m.id;
-    ecrire(memoire);
   }
 
   /* ---------- Mise en forme des saisies ---------- */
@@ -180,17 +138,20 @@
     };
   }
 
+  function aSonNom() {
+    var v = valeurs();
+    return !!(v.prenom && v.nom);
+  }
+
   function manquants(v) {
     var manque = [];
-    if (!v.prenom) manque.push("le prénom");
-    if (!v.nom) manque.push("le nom");
-    if (!v.fonction) manque.push("la fonction");
-    if (!v.telephone) manque.push("le téléphone fixe");
-    if (!v.mail) manque.push("l'adresse e-mail");
+    if (!v.fonction) manque.push(["fonction", "votre fonction"]);
+    if (!v.telephone) manque.push(["telephone", "le téléphone fixe"]);
+    if (!v.mail) manque.push(["mail", "l'adresse e-mail"]);
     return manque;
   }
 
-  /* ---------- Dessin ---------- */
+  /* ---------- Dessin d'une signature, sur n'importe quel canevas ---------- */
   function chargerImage(src) {
     if (images[src]) return images[src];
     images[src] = new Promise(function (ok, ko) {
@@ -202,113 +163,189 @@
     return images[src];
   }
 
-  var policeCourante = POLICE_TEXTE;
-  function police(taille) { return taille.toFixed(2) + "px " + policeCourante; }
-
-  // Écrit une ligne en réduisant la taille si elle dépasse la largeur disponible
-  function ligne(texte, x, y, taille, largeurMax, couleur) {
-    var t = taille;
-    ctx.font = police(t);
-    var l = ctx.measureText(texte).width;
-    if (l > largeurMax) { t = t * largeurMax / l; ctx.font = police(t); }
-    ctx.fillStyle = couleur;
-    ctx.fillText(texte, x + MARGE_G, y + MARGE_H + ASCENDANTE * taille);
+  function Dessin(c) {
+    this.c = c;
+    this.police = POLICE_TEXTE;
   }
+  Dessin.prototype.font = function (t) { this.c.font = t.toFixed(2) + "px " + this.police; };
 
-  // Coupe un texte en lignes qui tiennent dans la largeur
-  function couper(texte, largeurMax) {
-    var lignes = [];
+  // Une ligne, réduite si elle dépasse la largeur disponible
+  Dessin.prototype.ligne = function (texte, x, y, taille, largeurMax, couleur) {
+    var c = this.c, t = taille;
+    this.font(t);
+    var l = c.measureText(texte).width;
+    if (l > largeurMax) { t = t * largeurMax / l; this.font(t); }
+    c.fillStyle = couleur;
+    c.fillText(texte, x + MARGE_G, y + MARGE_H + ASCENDANTE * taille);
+  };
+
+  Dessin.prototype.couper = function (texte, largeurMax) {
+    var c = this.c, lignes = [];
     texte.split("\n").forEach(function (para) {
-      var mots = para.split(" "), courante = "";
-      mots.forEach(function (mot) {
+      var courante = "";
+      para.split(" ").forEach(function (mot) {
         var essai = courante ? courante + " " + mot : mot;
-        if (courante && ctx.measureText(essai).width > largeurMax) { lignes.push(courante); courante = mot; }
+        if (courante && c.measureText(essai).width > largeurMax) { lignes.push(courante); courante = mot; }
         else courante = essai;
       });
       lignes.push(courante);
     });
     return lignes;
-  }
+  };
 
   // Fonction : 2 lignes au plus, au-dessus du trait gris ; la taille baisse si besoin
-  function blocFonction(texte, x, y, limite, couleur) {
-    var largeurMax = LARGEUR_IMAGE - x - MARGE_G - 20;
+  Dessin.prototype.fonction = function (texte, x, y, limite, couleur) {
+    var c = this.c, largeurMax = LARGEUR_IMAGE - x - MARGE_G - 20;
     var taille = TAILLE.fonction, lignes;
     for (var i = 0; i < 30; i++) {
-      ctx.font = police(taille);
-      lignes = couper(texte, largeurMax);
+      this.font(taille);
+      lignes = this.couper(texte, largeurMax);
       var bas = y + MARGE_H + ASCENDANTE * taille + (lignes.length - 1) * INTERLIGNE * taille;
-      var largeurOk = lignes.every(function (l) { return ctx.measureText(l).width <= largeurMax; });
+      var largeurOk = lignes.every(function (l) { return c.measureText(l).width <= largeurMax; });
       if (lignes.length <= 2 && bas <= limite - 8 && largeurOk) break;
       taille *= 0.96;
     }
-    ctx.fillStyle = couleur;
+    c.fillStyle = couleur;
     lignes.slice(0, 2).forEach(function (l, i) {
-      ctx.fillText(l, x + MARGE_G, y + MARGE_H + ASCENDANTE * taille + i * INTERLIGNE * taille);
+      c.fillText(l, x + MARGE_G, y + MARGE_H + ASCENDANTE * taille + i * INTERLIGNE * taille);
     });
     return { lignes: lignes.length, reduite: taille < TAILLE.fonction * 0.995 };
+  };
+
+  // Dessine la signature complète. Les champs vides sont remplacés par un exemple grisé.
+  function rendre(cible, m, v) {
+    var sansTel2 = !v.telephone2;
+    var fond = sansTel2 && m.fondSansTelephone2 ? m.fondSansTelephone2 : m.fond;
+    return Promise.all([chargerImage(fond), policesPretes]).then(function (r) {
+      var c = cible.getContext("2d"), d = new Dessin(c), echelle = cible.width / LARGEUR_IMAGE;
+      c.setTransform(echelle, 0, 0, echelle, 0, 0);
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+      c.fillStyle = "#FFFFFF";
+      c.fillRect(0, 0, LARGEUR_IMAGE, HAUTEUR_IMAGE);
+      c.drawImage(r[0], 0, 0, LARGEUR_IMAGE, HAUTEUR_IMAGE);
+      c.textBaseline = "alphabetic";
+
+      // 2e téléphone vide : on efface son pictogramme
+      if (sansTel2 && !m.fondSansTelephone2 && m.picto2) {
+        c.fillStyle = "#FFFFFF";
+        c.fillRect(m.picto2[0], m.picto2[1], m.picto2[2] - m.picto2[0], m.picto2[3] - m.picto2[1]);
+      }
+
+      var nomComplet = [v.prenom, v.nom].filter(Boolean).join(" ");
+      d.police = POLICE_NOM;
+      d.ligne(nomComplet || "Prénom NOM", m.nom[0], m.nom[1], TAILLE.nom, LARGEUR_IMAGE - m.nom[0] - MARGE_G - 20, nomComplet ? ENCRE : ENCRE_EXEMPLE);
+
+      d.police = POLICE_TEXTE;
+      var infos = d.fonction(v.fonction || "Votre fonction", m.fonction[0], m.fonction[1], m.limiteFonction || 260, v.fonction ? ENCRE : ENCRE_EXEMPLE);
+
+      var finTel = m.picto2 ? m.picto2[0] - 8 : LARGEUR_IMAGE - 20;
+      d.ligne(v.telephone || "03 29 xx xx xx", m.telephone[0], m.telephone[1], TAILLE.coord, finTel - m.telephone[0] - MARGE_G, v.telephone ? ENCRE : ENCRE_EXEMPLE);
+      if (!sansTel2 && m.telephone2) {
+        d.ligne(v.telephone2, m.telephone2[0], m.telephone2[1], TAILLE.coord, LARGEUR_IMAGE - m.telephone2[0] - MARGE_G - 20, ENCRE);
+      }
+      d.ligne(v.mail || "prenom.nom@" + DOMAINE, m.mail[0], m.mail[1], TAILLE.coord, LARGEUR_IMAGE - m.mail[0] - MARGE_G - 20, v.mail ? ENCRE : ENCRE_EXEMPLE);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      infos.description = [nomComplet, v.fonction.replace(/\n/g, " "), v.telephone, v.telephone2, v.mail].filter(Boolean).join(", ");
+      return infos;
+    });
   }
 
+  /* ---------- Écran 1 : vous ---------- */
+  function majBonjour() {
+    var v = valeurs();
+    document.getElementById("bonjour").innerHTML = v.prenom
+      ? "Bonjour <strong>" + esc(v.prenom) + "</strong> !" + (v.nom ? " Votre signature affichera <strong>" + esc(v.prenom + " " + v.nom) + "</strong>." : "")
+      : "";
+  }
+
+  /* ---------- Écran 2 : situations ---------- */
+  function afficherSituations() {
+    var v = valeurs();
+    document.getElementById("titre-situation").textContent = v.prenom ? v.prenom + ", où travaillez-vous ?" : "Où travaillez-vous ?";
+    var couleurs = ["", "pastille--orange", "pastille--rouge", "pastille--abricot"];
+    document.getElementById("situations").innerHTML = GROUPES.map(function (g, i) {
+      var n = modelesDuGroupe(g).length;
+      var choisi = modele && modele.groupe === g.id;
+      return '<a class="situation' + (choisi ? " situation--choisie" : "") + '" href="#/modeles/' + encodeURIComponent(g.id) + '" data-groupe="' + esc(g.id) + '">' +
+        '<span class="pastille situation__icone ' + couleurs[i % couleurs.length] + '">' + icone(g.icone || "batiment") + "</span>" +
+        '<span class="situation__texte"><span class="situation__titre">' + esc(g.titre) + "</span>" +
+        (g.texte ? '<span class="situation__detail">' + esc(g.texte) + "</span>" : "") +
+        '<span class="situation__nombre">' + n + " modèle" + (n > 1 ? "s" : "") + "</span></span>" +
+        '<span class="situation__fleche">' + icone("suite") + "</span></a>";
+    }).join("");
+  }
+
+  /* ---------- Écran 3 : modèles, avec le nom déjà écrit ---------- */
+  function afficherModeles(g) {
+    var v = valeurs();
+    document.getElementById("titre-modele").textContent = v.prenom ? v.prenom + ", choisissez votre modèle" : "Choisissez votre modèle";
+    document.getElementById("chapo-modele").innerHTML = "Situation « <strong>" + esc(g.titre) + "</strong> ». " +
+      "Votre nom y figure déjà : choisissez celui de votre établissement ou de votre direction.";
+    var liste = modelesDuGroupe(g);
+    var ul = document.getElementById("maquettes");
+    ul.innerHTML = liste.map(function (m, i) {
+      var choisi = modele && modele.id === m.id;
+      return '<li><a class="maquette' + (choisi ? " maquette--choisie" : "") + '" href="#/coordonnees/' + encodeURIComponent(m.id) + '">' +
+        '<span class="maquette__visuel"><canvas width="1400" height="525" data-i="' + i + '" role="img" aria-label="Modèle ' + esc(m.titre) + '"></canvas></span>' +
+        '<span class="maquette__pied"><span class="maquette__texte"><span class="maquette__titre">' + esc(m.titre) + "</span>" +
+        (m.detail ? '<span class="maquette__detail">' + esc(m.detail) + "</span>" : "") + "</span>" +
+        '<span class="maquette__choisir">' + (choisi ? icone("coche") + "Votre choix" : "Choisir" + icone("suite")) + "</span></span>" +
+        "</a></li>";
+    }).join("");
+    // Les vignettes ne montrent que le nom : le reste sera complété à l'étape suivante
+    var apercu = { prenom: v.prenom, nom: v.nom, fonction: "", telephone: "", telephone2: "", mail: "" };
+    ul.querySelectorAll("canvas").forEach(function (cv) {
+      rendre(cv, liste[+cv.getAttribute("data-i")], apercu).catch(function () {});
+    });
+  }
+
+  function choisirModele(m) {
+    modele = m;
+    document.getElementById("nom-modele").textContent = m.titre;
+    document.getElementById("libelle-telephone2").textContent = m.libelleTelephone2 || "2e téléphone";
+    var lienGroupe = "#/modeles/" + encodeURIComponent(m.groupe || GROUPES[0].id);
+    document.getElementById("changer-modele").href = lienGroupe;
+    document.getElementById("retour-modele").href = lienGroupe;
+    document.getElementById("modifier").href = "#/coordonnees/" + encodeURIComponent(m.id);
+    memoire.modele = m.id;
+    ecrire(memoire);
+  }
+
+  /* ---------- Écran 4 : aperçu en direct ---------- */
   var dessinEnCours = 0;
   var infosDessin = {};
 
   function dessiner() {
     if (!modele) return Promise.resolve();
-    var m = modele, v = valeurs(), numero = ++dessinEnCours;
-    var sansTel2 = !v.telephone2;
-    var fond = sansTel2 && m.fondSansTelephone2 ? m.fondSansTelephone2 : m.fond;
-
-    return Promise.all([chargerImage(fond), policesPretes]).then(function (r) {
+    var numero = ++dessinEnCours, v = valeurs();
+    var hors = document.createElement("canvas");
+    hors.width = LARGEUR_IMAGE; hors.height = HAUTEUR_IMAGE;
+    return rendre(hors, modele, v).then(function (infos) {
       if (numero !== dessinEnCours) return;
-      var img = r[0];
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, LARGEUR_IMAGE, HAUTEUR_IMAGE);
-      ctx.drawImage(img, 0, 0, LARGEUR_IMAGE, HAUTEUR_IMAGE);
-      ctx.textBaseline = "alphabetic";
-
-      // 2e téléphone vide : on efface son pictogramme
-      if (sansTel2 && !m.fondSansTelephone2 && m.picto2) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(m.picto2[0], m.picto2[1], m.picto2[2] - m.picto2[0], m.picto2[3] - m.picto2[1]);
-      }
-
-      var nomComplet = [v.prenom, v.nom].filter(Boolean).join(" ");
-      policeCourante = POLICE_NOM;
-      ligne(nomComplet || "Prénom NOM", m.nom[0], m.nom[1], TAILLE.nom, LARGEUR_IMAGE - m.nom[0] - MARGE_G - 20, nomComplet ? ENCRE : ENCRE_EXEMPLE);
-
-      policeCourante = POLICE_TEXTE;
-      infosDessin = blocFonction(v.fonction || "Fonction / poste", m.fonction[0], m.fonction[1], m.limiteFonction || 260, v.fonction ? ENCRE : ENCRE_EXEMPLE);
-
-      var finTel = m.picto2 ? m.picto2[0] - 8 : LARGEUR_IMAGE - 20;
-      ligne(v.telephone || "03 29 xx xx xx", m.telephone[0], m.telephone[1], TAILLE.coord, finTel - m.telephone[0] - MARGE_G, v.telephone ? ENCRE : ENCRE_EXEMPLE);
-      if (!sansTel2 && m.telephone2) {
-        ligne(v.telephone2, m.telephone2[0], m.telephone2[1], TAILLE.coord, LARGEUR_IMAGE - m.telephone2[0] - MARGE_G - 20, ENCRE);
-      }
-      ligne(v.mail || "prenom.nom@" + DOMAINE, m.mail[0], m.mail[1], TAILLE.coord, LARGEUR_IMAGE - m.mail[0] - MARGE_G - 20, v.mail ? ENCRE : ENCRE_EXEMPLE);
-
-      var description = "Signature : " + [nomComplet, v.fonction.replace(/\n/g, " "), v.telephone, v.telephone2, v.mail].filter(Boolean).join(", ");
-      canvas.setAttribute("aria-label", "Aperçu. " + description);
-      canvasFinal.setAttribute("aria-label", description);
-      canvasFinal.getContext("2d").drawImage(canvas, 0, 0);
+      infosDessin = infos;
+      ctx.drawImage(hors, 0, 0);
+      canvasFinal.getContext("2d").drawImage(hors, 0, 0);
+      canvas.setAttribute("aria-label", "Aperçu de votre signature : " + infos.description);
+      canvasFinal.setAttribute("aria-label", "Votre signature : " + infos.description);
+      document.getElementById("nom-affiche").textContent = [v.prenom, v.nom].join(" ");
       verifier(v);
     }).catch(function (e) { montrerErreur(e.message); });
   }
 
-  /* ---------- Vérifications ---------- */
   function verifier(v) {
     var manque = manquants(v);
     var points = [];
-    if (manque.length) points.push(["alerte", "À compléter : " + manque.join(", ") + "."]);
+    if (manque.length) points.push(["alerte", "Il reste à compléter : " + manque.map(function (x) { return x[1]; }).join(", ") + "."]);
     if (v.mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.mail)) points.push(["alerte", "L'adresse e-mail ne semble pas valide."]);
     else if (v.mail && v.mail.toLowerCase().slice(-DOMAINE.length - 1) !== "@" + DOMAINE) points.push(["alerte", "L'adresse ne se termine pas par @" + DOMAINE + " : est-ce bien voulu ?"]);
     [["téléphone fixe", v.telephone], [(modele.libelleTelephone2 || "2e téléphone").toLowerCase(), v.telephone2]].forEach(function (t) {
       var n = t[1].replace(/\D/g, "").length;
       if (t[1] && [4, 5, 10].indexOf(n) < 0) points.push(["alerte", "Vérifiez le " + t[0] + " (" + n + " chiffres)."]);
     });
-    if (infosDessin.lignes > 2) points.push(["alerte", "La fonction est trop longue : seules les 2 premières lignes apparaissent. Raccourcissez-la."]);
-    else if (infosDessin.reduite && v.fonction) points.push(["alerte", "La fonction a été écrite un peu plus petit pour tenir sur 2 lignes."]);
-    if (!manque.length && !points.length) points.push(["coche", "Tout est bon : vérifiez l'aperçu puis cliquez sur « Terminer »."]);
+    if (infosDessin.lignes > 2) points.push(["alerte", "Votre fonction est trop longue : seules les 2 premières lignes apparaissent. Raccourcissez-la."]);
+    else if (infosDessin.reduite && v.fonction) points.push(["alerte", "Votre fonction a été écrite un peu plus petit pour tenir sur 2 lignes."]);
+    if (!manque.length && !points.length) points.push(["coche", "Tout est complet. Vérifiez l'aperçu, puis passez à la dernière étape."]);
 
     document.getElementById("verifications").innerHTML = points.map(function (p) {
       return '<li class="' + (p[0] === "coche" ? "ok" : "") + '">' + icone(p[0]) + "<span>" + esc(p[1]) + "</span></li>";
@@ -321,7 +358,7 @@
     zoneErreur.hidden = !texte;
   }
 
-  /* ---------- Téléchargement ---------- */
+  /* ---------- Écran 5 : téléchargement ---------- */
   function nomFichier() {
     var v = valeurs();
     var base = partieMail([v.prenom, v.nom].join(" ")) || "ma";
@@ -342,7 +379,7 @@
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         var ok = document.getElementById("telecharge");
-        ok.innerHTML = icone("coche") + "<span>C'est téléchargé : <strong>" + esc(a.download) + "</strong>, dans votre dossier Téléchargements.</span>";
+        ok.innerHTML = icone("coche") + "<span>C'est téléchargé : <strong>" + esc(a.download) + "</strong> se trouve dans votre dossier <strong>Téléchargements</strong>. Suivez maintenant les étapes ci-dessous.</span>";
         ok.hidden = false;
       }, "image/jpeg", 0.95);
     } catch (e) {
@@ -354,12 +391,12 @@
   }
 
   /* ---------- Navigation entre les écrans ---------- */
-  var ORDRE = ["situation", "modele", "informations", "telecharger"];
+  var ORDRE = ["vous", "situation", "modele", "coordonnees", "telecharger"];
   var ecrans = document.querySelectorAll(".ecran");
   var progression = document.getElementById("progression");
   var premierAffichage = true;
 
-  function montrer(nom) {
+  function montrer(nom, titre) {
     ecrans.forEach(function (e) { e.hidden = e.getAttribute("data-ecran") !== nom; });
     var rang = ORDRE.indexOf(nom);
     progression.hidden = rang < 0;
@@ -369,11 +406,12 @@
     });
     document.getElementById("recommencer").hidden = rang < 1;
     document.body.setAttribute("data-ecran", nom);
+    document.title = (titre ? titre + " – " : "") + "Créer ma signature e-mail – GHT Vosges";
 
     if (!premierAffichage) {
-      window.scrollTo({ top: 0, behavior: "auto" });
-      var titre = document.querySelector('.ecran[data-ecran="' + nom + '"] [tabindex="-1"]');
-      if (titre) titre.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      var t = document.querySelector('.ecran[data-ecran="' + nom + '"] [tabindex="-1"]');
+      if (t) t.focus({ preventScroll: true });
     }
     premierAffichage = false;
   }
@@ -386,38 +424,47 @@
     });
     var page = parties[0] || "", id = parties[1] || "";
 
-    // Anciennes adresses : index.html#ched
-    if (page && !id && trouverModele(page)) return aller("#/informations/" + page);
+    // Anciennes adresses : index.html#ched, #/informations/ched
+    if (page && !id && trouverModele(page)) return aller("#/coordonnees/" + page);
+    if (page === "informations") return aller("#/coordonnees/" + id);
 
+    // Sans nom, on commence par faire connaissance, puis on reprend où l'agent allait
+    if (["situation", "modeles", "coordonnees", "telecharger"].indexOf(page) >= 0 && !aSonNom()) {
+      apresNom = location.hash;
+      return aller("#/vous");
+    }
+
+    if (page === "vous") {
+      majBonjour();
+      return montrer("vous", "Vous");
+    }
     if (page === "situation") {
       afficherSituations();
-      document.title = "Votre situation – Signature e-mail GHT Vosges";
-      return montrer("situation");
+      return montrer("situation", "Situation");
     }
     if (page === "modeles") {
       var g = trouverGroupe(id);
       if (!g) return aller("#/situation");
       afficherModeles(g);
-      document.title = "Votre modèle – Signature e-mail GHT Vosges";
-      return montrer("modele");
+      return montrer("modele", "Modèle");
     }
-    if (page === "informations" || page === "telecharger") {
+    if (page === "coordonnees" || page === "telecharger") {
       var m = trouverModele(id);
       if (!m) return aller("#/situation");
       choisirModele(m);
       if (page === "telecharger") {
-        if (manquants(valeurs()).length) return aller("#/informations/" + encodeURIComponent(m.id));
+        if (manquants(valeurs()).length) return aller("#/coordonnees/" + encodeURIComponent(m.id));
         dessiner();
+        var v = valeurs();
+        document.getElementById("titre-fin").textContent = "Bravo " + v.prenom + ", votre signature est prête !";
+        document.getElementById("nom-fichier").textContent = nomFichier();
         document.getElementById("telecharge").hidden = true;
         montrerErreur("");
-        document.title = "Votre signature est prête – GHT Vosges";
-        return montrer("telecharger");
+        return montrer("telecharger", "Votre signature");
       }
       dessiner();
-      document.title = "Vos informations – Signature e-mail GHT Vosges";
-      return montrer("informations");
+      return montrer("coordonnees", "Coordonnées");
     }
-    document.title = "Créer ma signature e-mail – GHT Vosges";
     montrer("accueil");
   }
 
@@ -492,51 +539,66 @@
   /* ---------- Démarrage ---------- */
   remplirCommuns();
 
+  function enregistrer() {
+    champs.forEach(function (k) { memoire[k] = el[k].value; });
+    memoire.mailModifie = mailModifie;
+    ecrire(memoire);
+  }
+
   champs.forEach(function (c) {
     if (memoire[c] != null) el[c].value = memoire[c];
     el[c].addEventListener("input", function () {
+      el[c].removeAttribute("aria-invalid");
       if (c === "mail") mailModifie = el.mail.value.trim() !== "" && el.mail.value.trim() !== mailPropose();
       if ((c === "prenom" || c === "nom") && !mailModifie) el.mail.value = mailPropose();
-      champs.forEach(function (k) { memoire[k] = el[k].value; });
-      memoire.mailModifie = mailModifie;
-      ecrire(memoire);
-      dessiner();
+      enregistrer();
+      if (c === "prenom" || c === "nom") majBonjour();
+      else dessiner();
     });
   });
   // Mise en forme à la sortie du champ
-  el.telephone.addEventListener("blur", function () { el.telephone.value = formaterTelephone(el.telephone.value); });
-  el.telephone2.addEventListener("blur", function () { el.telephone2.value = formaterTelephone(el.telephone2.value); });
-  el.prenom.addEventListener("blur", function () { el.prenom.value = majusculeInitiale(el.prenom.value); });
-  el.nom.addEventListener("blur", function () { el.nom.value = el.nom.value.replace(/\s+/g, " ").trim().toUpperCase(); });
-  el.mail.addEventListener("blur", function () { el.mail.value = el.mail.value.trim(); });
+  el.telephone.addEventListener("blur", function () { el.telephone.value = formaterTelephone(el.telephone.value); enregistrer(); });
+  el.telephone2.addEventListener("blur", function () { el.telephone2.value = formaterTelephone(el.telephone2.value); enregistrer(); });
+  el.prenom.addEventListener("blur", function () { el.prenom.value = majusculeInitiale(el.prenom.value); enregistrer(); });
+  el.nom.addEventListener("blur", function () { el.nom.value = el.nom.value.replace(/\s+/g, " ").trim().toUpperCase(); enregistrer(); });
+  el.mail.addEventListener("blur", function () { el.mail.value = el.mail.value.trim(); enregistrer(); });
   // La fonction ne doit pas dépasser 2 lignes saisies
   el.fonction.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && el.fonction.value.split("\n").length >= 2) e.preventDefault();
   });
 
-  document.getElementById("formulaire").addEventListener("submit", function (e) { e.preventDefault(); });
+  // Étape 1 : prénom et nom
+  document.getElementById("form-vous").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = valeurs(), vide = !v.prenom ? el.prenom : (!v.nom ? el.nom : null);
+    if (vide) { vide.setAttribute("aria-invalid", "true"); vide.focus(); return; }
+    el.prenom.value = v.prenom; el.nom.value = v.nom;
+    enregistrer();
+    var suite = apresNom || "#/situation";
+    apresNom = "";
+    aller(suite);
+  });
 
-  // « Terminer » : vers le téléchargement, ou on montre ce qui manque
+  document.getElementById("formulaire").addEventListener("submit", function (e) { e.preventDefault(); });
+  // « modifier » le nom depuis les coordonnées : on y revient ensuite
+  document.getElementById("modifier-nom").addEventListener("click", function () { apresNom = location.hash; });
+
+  // Étape 4 : vers la signature, ou on montre ce qui manque
   boutonContinuer.addEventListener("click", function () {
     var manque = manquants(valeurs());
     if (!manque.length) return aller("#/telecharger/" + encodeURIComponent(modele.id));
-    var ordre = { "le prénom": "prenom", "le nom": "nom", "la fonction": "fonction", "le téléphone fixe": "telephone", "l'adresse e-mail": "mail" };
-    champs.forEach(function (c) { el[c].removeAttribute("aria-invalid"); });
-    manque.forEach(function (x) { el[ordre[x]].setAttribute("aria-invalid", "true"); });
-    el[ordre[manque[0]]].focus();
-  });
-  champs.forEach(function (c) {
-    el[c].addEventListener("input", function () { el[c].removeAttribute("aria-invalid"); });
+    manque.forEach(function (x) { el[x[0]].setAttribute("aria-invalid", "true"); });
+    el[manque[0][0]].focus();
   });
 
   document.getElementById("telecharger").addEventListener("click", telecharger);
   document.getElementById("effacer").addEventListener("click", function () {
     champs.forEach(function (c) { el[c].value = ""; el[c].removeAttribute("aria-invalid"); });
     mailModifie = false;
-    memoire = { modele: modele && modele.id };
+    memoire = {};
+    modele = null;
     ecrire(memoire);
-    dessiner();
-    el.prenom.focus();
+    aller("#/vous");
   });
 
   window.addEventListener("hashchange", router);
