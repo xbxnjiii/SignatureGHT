@@ -7,8 +7,9 @@ L'agent est guidé écran par écran :
 2. **Votre situation** : tous les établissements, plusieurs sites ou un seul établissement ;
 3. **Votre modèle** : seuls les modèles de la situation choisie sont proposés ;
 4. **Vos informations** : formulaire avec aperçu en direct ;
-5. **Téléchargement** : l'image JPG de la signature et la marche à suivre dans Outlook. Logos, couleurs et mise en page
-viennent des maquettes officielles et ne sont pas modifiables par l'agent.
+5. **Téléchargement** : l'image JPG de la signature et la marche à suivre dans Outlook.
+
+Logos, couleurs et mise en page viennent des maquettes officielles et ne sont pas modifiables par l'agent.
 
 Charte graphique reprise du site « Nouvelle messagerie Outlook » (Lexend, couleurs CHED, motif de points).
 
