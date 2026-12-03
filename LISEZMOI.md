@@ -1,8 +1,13 @@
 # Générateur de signatures e-mail – GHT Vosges
 
-Outil web qui remplace le PowerPoint « Signatures directions » et son tutoriel :
-l'agent choisit sa maquette, saisit ses coordonnées, voit l'aperçu en direct et télécharge
-l'image JPG de sa signature, prête à glisser dans Outlook. Logos, couleurs et mise en page
+Outil web qui remplace le PowerPoint « Signatures directions » et son tutoriel.
+L'agent est guidé écran par écran :
+
+1. **Accueil** : le but de l'outil, bouton « Commencer » ;
+2. **Votre situation** : tous les établissements, plusieurs sites ou un seul établissement ;
+3. **Votre modèle** : seuls les modèles de la situation choisie sont proposés ;
+4. **Vos informations** : formulaire avec aperçu en direct ;
+5. **Téléchargement** : l'image JPG de la signature et la marche à suivre dans Outlook. Logos, couleurs et mise en page
 viennent des maquettes officielles et ne sont pas modifiables par l'agent.
 
 Charte graphique reprise du site « Nouvelle messagerie Outlook » (Lexend, couleurs CHED, motif de points).
@@ -34,7 +39,16 @@ Copier tout le dossier sur le serveur web (par exemple dans `C:\wamp64\www\signa
 | Remplacer les logos d'une maquette | remplacer son image dans `modeles/` (2000 × 750 px, mêmes emplacements) |
 | Ajouter une maquette | copier un bloc dans `modeles`, déposer l'image de fond dans `modeles/` |
 
-Lien direct vers une maquette : `index.html#ched`, `#chrt`, `#ght-vosges`… (l'`id` de la maquette).
+Les situations de l'étape 1 sont dans `groupes` ; chaque maquette y est rangée par son champ `groupe`.
+
+### Adresses des écrans
+
+Chaque écran a sa propre adresse, ce qui permet d'envoyer un lien direct à un agent :
+
+- `#/situation` : choix de la situation
+- `#/modeles/mono` (ou `ght`, `multi`) : les modèles d'une situation
+- `#/informations/ched` (ou `chrt`, `ght-vosges`…) : le formulaire, avec ce modèle déjà choisi
+- les anciens liens `index.html#ched` mènent au formulaire du modèle
 
 ### Images de fond
 

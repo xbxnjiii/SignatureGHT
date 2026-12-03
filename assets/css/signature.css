@@ -5,61 +5,117 @@
 /* Police métriquement identique à Calibri, utilisée si Calibri est absente du poste */
 @font-face { font-family: "Carlito"; font-weight: 400; font-display: block; src: url("../fonts/carlito-400.ttf") format("truetype"); }
 
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* Navigation par étapes : toujours visible (pas de menu repliable) */
-.navigation--simple { display: flex !important; flex-direction: row !important; width: auto !important; order: 2; padding: 0 !important; }
-@media (max-width: 760px) { .navigation--simple { display: none !important; } }
 
 .hero--signature { padding-bottom: clamp(2rem, 4vw, 3rem); }
 .hero--signature .hero__titre { max-width: 20ch; }
+.hero--signature .actions { margin-top: 2rem; }
+.hero--signature .bouton { font-size: 1.2rem; padding: 1rem 1.9rem; }
 
-.etape-sig { scroll-margin-top: 1rem; }
-.etape-sig > h2 { max-width: 30ch; }
-
-/* ---------- Étape 1 : maquettes ---------- */
-.groupe-maquettes + .groupe-maquettes { margin-top: 2.25rem; }
-.groupe-maquettes__titre { font-size: 1.15rem; font-weight: 700; margin: 0 0 .15rem; }
-.groupe-maquettes__texte { color: var(--encre-2); margin: 0 0 1rem; }
-.maquettes__liste {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16.5rem, 100%), 1fr)); gap: 1.1rem;
+/* Lien « Recommencer » de l'en-tête */
+.recommencer {
+  margin-left: auto; font-weight: 600; color: var(--encre); text-decoration: none;
+  border: 1.5px solid var(--filet); border-radius: 999px; padding: .45rem 1rem;
 }
-.maquette {
-  position: relative; display: flex; flex-direction: column; gap: .7rem; width: 100%; height: 100%;
-  font: inherit; text-align: left; color: var(--encre); cursor: pointer;
-  background: var(--fond); border: 2px solid var(--filet); border-radius: 1.1rem; padding: .7rem .7rem .9rem;
+.recommencer:hover { border-color: var(--rose); color: var(--rose-fonce); }
+.recommencer[hidden] { display: none; }
+
+/* ---------- Accueil : les 4 étapes ---------- */
+.apercu-etapes {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem;
+}
+.apercu-etapes li { display: grid; gap: .35rem; align-content: start; }
+.apercu-etapes .pastille { font-weight: 700; font-size: 1.15rem; margin-bottom: .4rem; }
+.apercu-etapes strong { font-size: 1.1rem; }
+.apercu-etapes span:last-child { color: var(--encre-2); }
+.note-charte { margin: 2.5rem 0 0; color: var(--encre-2); font-size: .95rem; max-width: var(--colonne); }
+
+/* ---------- Écrans ---------- */
+.ecran[hidden] { display: none; }
+.titre-ecran { font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 700; letter-spacing: -.01em; margin-bottom: .4rem; }
+.titre-ecran:focus { outline: none; }
+.ecran .chapo { margin-bottom: 2rem; }
+.ecran__nav {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+  margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--filet);
+}
+.retour-sig { font-weight: 600; text-decoration: none; color: var(--encre-2); }
+.retour-sig:hover { color: var(--rose-fonce); }
+.bouton[aria-disabled="true"] { opacity: .5; }
+.bouton[aria-disabled="true"]:hover { background: var(--rose-fonce); border-color: var(--rose-fonce); }
+
+/* Barre de progression */
+.progression-sig { max-width: var(--largeur); margin: 0 auto; padding: 1.5rem var(--marge) 0; }
+.progression-sig[hidden] { display: none; }
+.progression-sig ol { list-style: none; margin: 0; padding: 0; display: flex; gap: .5rem; }
+.progression-sig li {
+  flex: 1; display: flex; align-items: center; gap: .55rem;
+  padding-top: .7rem; border-top: 4px solid var(--filet);
+  font-size: .95rem; font-weight: 600; color: var(--encre-2);
+}
+.progression-sig__num {
+  display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--filet); color: var(--encre-2); font-size: .85rem;
+}
+.progression-sig li.fait { border-color: var(--orange); }
+.progression-sig li.fait .progression-sig__num { background: var(--orange); color: #fff; }
+.progression-sig li.actuel { border-color: var(--rose); color: var(--encre); }
+.progression-sig li.actuel .progression-sig__num { background: var(--rose); color: #fff; }
+
+/* ---------- 1. Situations ---------- */
+.situations { display: grid; gap: 1rem; max-width: 46rem; }
+.situation {
+  display: flex; align-items: center; gap: 1.25rem;
+  color: var(--encre); text-decoration: none;
+  background: var(--fond); border: 2px solid var(--filet); border-radius: 1.25rem; padding: 1.25rem 1.4rem;
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
-.maquette:hover { border-color: var(--rose); box-shadow: var(--ombre); }
+.situation:hover, .situation:focus-visible { border-color: var(--rose); box-shadow: var(--ombre); color: var(--encre); }
+.situation__icone { width: 3.5rem; height: 3.5rem; }
+.situation__icone .icone { width: 1.6rem; height: 1.6rem; }
+.situation__texte { flex: 1; display: grid; gap: .2rem; }
+.situation__titre { font-size: 1.25rem; font-weight: 700; }
+.situation__detail { color: var(--encre-2); line-height: 1.45; }
+.situation__nombre { font-size: .85rem; font-weight: 600; color: var(--rose-fonce); }
+.situation__fleche {
+  display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--teinte-rose); color: var(--rose-fonce); transition: background-color .2s, color .2s, transform .2s;
+}
+.situation:hover .situation__fleche { background: var(--rose-fonce); color: #fff; transform: translateX(3px); }
+
+/* ---------- 2. Modèles ---------- */
+.maquettes__liste {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem;
+}
+.maquette {
+  position: relative; display: flex; flex-direction: column; gap: .8rem; height: 100%;
+  color: var(--encre); text-decoration: none;
+  background: var(--fond); border: 2px solid var(--filet); border-radius: 1.1rem; padding: .7rem .7rem 1rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.maquette:hover, .maquette:focus-visible { border-color: var(--rose); box-shadow: var(--ombre); color: var(--encre); }
 .maquette__visuel {
   display: block; aspect-ratio: 8 / 3; border-radius: .6rem; overflow: hidden;
   background: #fff; border: 1px solid var(--filet);
 }
 .maquette__visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .maquette__texte { display: grid; gap: .1rem; padding: 0 .3rem; }
-.maquette__titre { font-weight: 700; font-size: 1.05rem; }
-.maquette__detail { font-size: .9rem; color: var(--encre-2); line-height: 1.35; }
+.maquette__titre { font-weight: 700; font-size: 1.1rem; }
+.maquette__detail { font-size: .92rem; color: var(--encre-2); line-height: 1.35; }
+.maquette--choisie { border-color: var(--rose-fonce); background: var(--teinte-rose); }
 .maquette__coche {
-  position: absolute; top: -.6rem; right: -.6rem; display: none; place-items: center;
+  position: absolute; top: -.6rem; right: -.6rem; display: grid; place-items: center;
   width: 2rem; height: 2rem; border-radius: 50%; background: var(--rose-fonce); color: #fff;
   box-shadow: 0 8px 16px -8px rgba(196, 24, 106, .9);
 }
 .maquette__coche .icone { width: 1rem; height: 1rem; stroke-width: 3; }
-.maquette[aria-pressed="true"] { border-color: var(--rose-fonce); background: var(--teinte-rose); }
-.maquette[aria-pressed="true"] .maquette__coche { display: grid; }
 
-/* ---------- Étape 2 : formulaire et aperçu ---------- */
+/* ---------- 3. Informations : formulaire et aperçu ---------- */
 .atelier {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 3rem; align-items: start;
 }
 .formulaire { display: grid; gap: 1.15rem; }
-.formulaire__modele {
-  margin: 0; padding: .6rem 1rem; border-radius: .8rem; background: var(--teinte-rose);
-  display: flex; flex-wrap: wrap; gap: .3rem .5rem; align-items: baseline;
-}
-.formulaire__changer { font-size: .92rem; font-weight: 600; }
 .champs-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1rem; }
 .champ { display: grid; gap: .3rem; align-content: start; }
 .champ label { font-weight: 600; font-size: .98rem; }
@@ -70,6 +126,7 @@ html { scroll-behavior: smooth; }
 }
 .champ textarea { resize: vertical; min-height: 4.6rem; line-height: 1.45; }
 .champ input:hover, .champ textarea:hover { border-color: #F3C3D9; }
+.champ [aria-invalid="true"] { border-color: var(--rouge); background: #FFF6F6; }
 .champ input:focus, .champ textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 4px rgba(229, 40, 127, .16); }
 .champ input::placeholder, .champ textarea::placeholder { color: var(--encre-2); opacity: .7; }
 .champ__aide { font-size: .86rem; color: var(--encre-2); line-height: 1.4; }
@@ -87,7 +144,7 @@ html { scroll-behavior: smooth; }
   background-image: radial-gradient(circle, rgba(229, 40, 127, .22) 1.6px, transparent 2.2px);
   background-size: 14px 14px;
 }
-.apercu canvas {
+.apercu__cadre canvas {
   display: block; width: 100%; height: auto; background: #fff;
   border-radius: .4rem; box-shadow: 0 18px 40px -26px rgba(43, 22, 48, .55);
 }
@@ -96,13 +153,23 @@ html { scroll-behavior: smooth; }
 .verifications li { display: flex; gap: .55rem; align-items: flex-start; font-size: .95rem; }
 .verifications .icone { margin-top: .2rem; color: var(--orange); }
 .verifications li.ok .icone { color: #2E8540; }
-.apercu .actions { margin-top: 1.1rem; }
-.bouton[disabled] { opacity: .45; cursor: not-allowed; }
-.bouton[disabled]:hover { background: var(--rose-fonce); border-color: var(--rose-fonce); }
 .alerte--erreur { margin-top: 1rem; }
 .alerte[hidden] { display: none; }
 
-/* ---------- Étape 3 : Outlook ---------- */
+/* ---------- 4. Téléchargement ---------- */
+.final { max-width: 56rem; }
+.apercu__cadre--final { padding: clamp(.8rem, 3vw, 2rem); }
+.actions--final { margin-top: 1.5rem; }
+.actions--final .bouton--appel { font-size: 1.15rem; padding: 1rem 1.7rem; }
+.telecharge {
+  display: flex; gap: .6rem; align-items: flex-start; margin: 1.25rem 0 0;
+  background: #E9F6EC; border-radius: .9rem; padding: .8rem 1.1rem; max-width: var(--colonne);
+}
+.telecharge .icone { color: #2E8540; margin-top: .2rem; stroke-width: 3; }
+.telecharge[hidden] { display: none; }
+.ecran[data-ecran="telecharger"] .sous-titre { margin-top: 3.5rem; margin-bottom: 1.5rem; }
+
+/* Outlook */
 .outlook { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem 4rem; align-items: start; }
 .outlook .parcours__icone { font-weight: 700; }
 .outlook .parcours__etape:first-child .parcours__icone { background: var(--teinte-orange); color: var(--orange); }
@@ -112,15 +179,30 @@ html { scroll-behavior: smooth; }
 /* ---------- Écrans plus étroits ---------- */
 @media (max-width: 960px) {
   .atelier, .outlook { grid-template-columns: minmax(0, 1fr); }
-  .apercu { position: static; order: -1; }
+  .apercu { position: sticky; top: 0; z-index: 5; order: -1; background: var(--fond); padding: .5rem 0; margin: 0 -.25rem; }
+  .apercu__titre { display: none; }
+  .apercu .verifications { display: none; }
+  .apercu-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .champs-duo { grid-template-columns: minmax(0, 1fr); }
   .maquette__coche { top: .4rem; right: .4rem; }
+  .apercu-etapes { grid-template-columns: minmax(0, 1fr); }
+  .progression-sig { padding: 1rem 1rem 0; }
+  .progression-sig li { flex-direction: column; align-items: flex-start; gap: .3rem; font-size: .78rem; }
+  .progression-sig li:not(.actuel) .progression-sig__texte { display: none; }
+  .situation { padding: 1rem; gap: .9rem; }
+  .situation__icone { width: 2.75rem; height: 2.75rem; }
+  .situation__fleche { display: none; }
+  .ecran__nav { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+  .ecran__nav .bouton, .actions--final .bouton { width: 100%; justify-content: center; }
+  .recommencer { padding: .35rem .8rem; font-size: .9rem; }
+  /* L'en-tête reste en haut de l'écran : l'aperçu se place juste en dessous */
+  .apercu { top: 3.05rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .maquette, .champ input, .champ textarea { transition: none; }
+  .maquette, .situation, .situation__fleche, .champ input, .champ textarea { transition: none; }
 }
 @media print {
-  .formulaire, .apercu .actions, .etape-sig:first-of-type { display: none !important; }
+  .progression-sig, .ecran__nav, .actions, .recommencer { display: none !important; }
 }

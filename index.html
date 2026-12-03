@@ -14,43 +14,73 @@
 
   <header class="entete">
     <div class="entete__barre">
-      <a class="marque" href="./" aria-label="Accueil – Créer ma signature e-mail">
+      <a class="marque" href="#/" aria-label="Accueil – Créer ma signature e-mail">
         <img src="assets/logos/ght-vosges.png" alt="GHT Vosges" class="marque__ght" width="262" height="180">
         <span class="marque__points" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <img src="assets/logos/ched.png" alt="Centre Hospitalier Émile Durkheim, Épinal – Golbey" class="marque__ched" width="549" height="180">
       </a>
-      <nav class="navigation navigation--simple" aria-label="Étapes">
-        <a href="#etape-maquette">1. Maquette</a>
-        <a href="#etape-infos">2. Informations</a>
-        <a href="#etape-outlook">3. Outlook</a>
-      </nav>
+      <a class="recommencer" id="recommencer" href="#/situation" hidden>Recommencer</a>
     </div>
   </header>
 
   <main id="contenu" tabindex="-1">
-    <section class="hero hero--signature">
-      <h1 class="hero__titre">Créez votre <mark>signature e&#8209;mail</mark> en 2 minutes</h1>
-      <p class="hero__intro">Choisissez votre maquette, saisissez vos coordonnées : l'image de votre signature est prête à insérer dans Outlook. Logos, couleurs et mise en page restent ceux de la charte commune.</p>
+
+    <!-- Barre de progression (masquée sur l'accueil) -->
+    <nav class="progression-sig" id="progression" aria-label="Étapes" hidden>
+      <ol>
+        <li data-etape="situation"><span class="progression-sig__num">1</span><span class="progression-sig__texte">Situation</span></li>
+        <li data-etape="modele"><span class="progression-sig__num">2</span><span class="progression-sig__texte">Modèle</span></li>
+        <li data-etape="informations"><span class="progression-sig__num">3</span><span class="progression-sig__texte">Informations</span></li>
+        <li data-etape="telecharger"><span class="progression-sig__num">4</span><span class="progression-sig__texte">Téléchargement</span></li>
+      </ol>
+    </nav>
+
+    <!-- Accueil -->
+    <section class="ecran" data-ecran="accueil" aria-labelledby="titre-accueil">
+      <div class="hero hero--signature">
+        <h1 class="hero__titre" id="titre-accueil" tabindex="-1">Créez votre <mark>signature e&#8209;mail</mark> en 2 minutes</h1>
+        <p class="hero__intro">Pour harmoniser les signatures dans tous les établissements du GHT Vosges, cet outil fabrique pour vous l'image de votre signature, aux couleurs de votre établissement, prête à insérer dans Outlook.</p>
+        <div class="actions">
+          <a class="bouton bouton--appel" href="#/situation">Commencer
+            <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="separateur" aria-hidden="true"></div>
+      <div class="bloc">
+        <ol class="apercu-etapes">
+          <li><span class="pastille">1</span><strong>Votre situation</strong><span>Tout le GHT, plusieurs sites ou un seul établissement.</span></li>
+          <li><span class="pastille pastille--orange">2</span><strong>Votre modèle</strong><span>Celui de votre établissement ou de votre direction.</span></li>
+          <li><span class="pastille pastille--rouge">3</span><strong>Vos informations</strong><span>Nom, fonction, téléphones et e-mail, avec l'aperçu en direct.</span></li>
+          <li><span class="pastille pastille--abricot">4</span><strong>Téléchargement</strong><span>Votre signature en image, et comment l'ajouter dans Outlook.</span></li>
+        </ol>
+        <p class="note-charte">Les logos, les couleurs, la mise en page et les polices ne sont volontairement pas modifiables, afin de garantir une identité visuelle commune.</p>
+      </div>
     </section>
 
-    <div class="separateur" aria-hidden="true"></div>
-
-    <!-- Étape 1 -->
-    <section class="bloc etape-sig" id="etape-maquette" aria-labelledby="titre-maquette">
-      <p class="surtitre">Étape 1</p>
-      <h2 id="titre-maquette">Choisissez la maquette qui correspond à votre situation</h2>
-      <div id="maquettes" class="maquettes"></div>
+    <!-- 1. Situation -->
+    <section class="ecran page" data-ecran="situation" aria-labelledby="titre-situation" hidden>
+      <h1 class="titre-ecran" id="titre-situation" tabindex="-1">Quelle est votre situation ?</h1>
+      <p class="chapo">Choisissez ce qui correspond à votre poste.</p>
+      <div class="situations" id="situations"></div>
+      <div class="ecran__nav"><a class="retour-sig" href="#/">← Retour à l'accueil</a></div>
     </section>
 
-    <!-- Étape 2 -->
-    <section class="bloc etape-sig" id="etape-infos" aria-labelledby="titre-infos">
-      <p class="surtitre">Étape 2</p>
-      <h2 id="titre-infos">Complétez vos informations</h2>
+    <!-- 2. Modèle -->
+    <section class="ecran page" data-ecran="modele" aria-labelledby="titre-modele" hidden>
+      <h1 class="titre-ecran" id="titre-modele" tabindex="-1">Choisissez votre modèle</h1>
+      <p class="chapo" id="chapo-modele"></p>
+      <ul class="maquettes__liste" id="maquettes"></ul>
+      <div class="ecran__nav"><a class="retour-sig" href="#/situation">← Changer de situation</a></div>
+    </section>
+
+    <!-- 3. Informations -->
+    <section class="ecran page" data-ecran="informations" aria-labelledby="titre-infos" hidden>
+      <h1 class="titre-ecran" id="titre-infos" tabindex="-1">Complétez vos informations</h1>
+      <p class="chapo">Modèle : <strong id="nom-modele">–</strong> · <a id="changer-modele" href="#/situation">changer</a></p>
 
       <div class="atelier">
         <form class="formulaire" id="formulaire" autocomplete="on" novalidate>
-          <p class="formulaire__modele">Maquette : <strong id="nom-modele">–</strong> <a href="#etape-maquette" class="formulaire__changer">changer</a></p>
-
           <div class="champs-duo">
             <div class="champ">
               <label for="prenom">Prénom</label>
@@ -84,7 +114,7 @@
           <div class="champ">
             <label for="mail">Adresse e-mail</label>
             <input id="mail" name="mail" type="email" inputmode="email" autocomplete="email" placeholder="prenom.nom@ght-vosges.fr" required>
-            <span class="champ__aide" id="aide-mail">Proposée à partir de vos prénom et nom : vérifiez-la.</span>
+            <span class="champ__aide">Proposée à partir de vos prénom et nom : vérifiez-la.</span>
           </div>
 
           <button type="button" class="lien-effacer" id="effacer">Effacer le formulaire</button>
@@ -96,21 +126,38 @@
             <canvas id="signature" width="2000" height="750" role="img" aria-label="Aperçu de la signature"></canvas>
           </div>
           <ul class="verifications" id="verifications" aria-live="polite"></ul>
-          <div class="actions">
-            <button type="button" class="bouton" id="telecharger">
-              <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-              Télécharger ma signature (JPG)
-            </button>
-          </div>
-          <p class="alerte alerte--erreur" id="erreur" hidden></p>
         </div>
+      </div>
+
+      <div class="ecran__nav">
+        <a class="retour-sig" id="retour-modele" href="#/situation">← Changer de modèle</a>
+        <button type="button" class="bouton" id="continuer">Terminer
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
       </div>
     </section>
 
-    <!-- Étape 3 -->
-    <section class="bloc etape-sig" id="etape-outlook" aria-labelledby="titre-outlook">
-      <p class="surtitre">Étape 3</p>
-      <h2 id="titre-outlook">Insérez la signature dans Outlook</h2>
+    <!-- 4. Téléchargement -->
+    <section class="ecran page" data-ecran="telecharger" aria-labelledby="titre-fin" hidden>
+      <h1 class="titre-ecran" id="titre-fin" tabindex="-1">Votre signature est prête !</h1>
+      <p class="chapo">Téléchargez l'image, puis ajoutez-la dans Outlook en suivant les étapes ci-dessous.</p>
+
+      <div class="final">
+        <div class="apercu__cadre apercu__cadre--final">
+          <canvas id="signature-finale" width="2000" height="750" role="img" aria-label="Votre signature"></canvas>
+        </div>
+        <div class="actions actions--final">
+          <button type="button" class="bouton bouton--appel" id="telecharger">
+            <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Télécharger ma signature (JPG)
+          </button>
+          <a class="bouton bouton--second" id="modifier" href="#/situation">Modifier mes informations</a>
+        </div>
+        <p class="telecharge" id="telecharge" hidden></p>
+        <p class="alerte alerte--erreur" id="erreur" hidden></p>
+      </div>
+
+      <h2 class="sous-titre">Ajoutez-la dans Outlook</h2>
       <div class="outlook">
         <ol class="parcours">
           <li class="parcours__etape"><span class="parcours__icone">1</span><span class="parcours__texte"><strong class="parcours__titre">Ouvrez les signatures</strong>Dans Outlook, cliquez sur <strong>Fichier</strong>, puis <strong>Paramètres</strong>, <strong>Comptes</strong> et <strong>Signatures</strong>.</span></li>

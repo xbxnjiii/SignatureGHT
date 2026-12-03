@@ -54,12 +54,17 @@ window.SIGNATURES = {
   },
 
   /* ------------------------------------------------------------------------
-     Groupes affichés à l'étape 1 (dans cet ordre)
+     Situations proposées à l'étape 1 (dans cet ordre).
+     Chaque maquette est rangée dans une situation (champ « groupe »).
+     icone : reseau, sites ou batiment
      ------------------------------------------------------------------------ */
   groupes: [
-    { id: "ght", titre: "Tous les établissements", texte: "Vous travaillez pour l'ensemble du GHT." },
-    { id: "multi", titre: "Plusieurs sites", texte: "Direction commune ou poste partagé entre deux établissements." },
-    { id: "mono", titre: "Un seul établissement", texte: "Vous travaillez dans un établissement." }
+    { id: "ght", icone: "reseau", titre: "Tous les établissements",
+      texte: "Votre fonction concerne l'ensemble du GHT Vosges ou du GHT 8." },
+    { id: "multi", icone: "sites", titre: "Plusieurs sites",
+      texte: "Direction commune, ou poste partagé entre deux établissements." },
+    { id: "mono", icone: "batiment", titre: "Un seul établissement",
+      texte: "Vous travaillez dans un établissement : CHED, CHRT, CHOV, C2HVM, Val du Madon, Trois-Rivières." }
   ],
 
   /* ------------------------------------------------------------------------
